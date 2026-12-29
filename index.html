@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Madaruchiwa.app</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#3a0708,#0b0b0d 60%);color:#eee;font:16px system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:24px}
+svg{display:block;width:110px;margin:auto;filter:drop-shadow(0 0 18px #e53535)}
+h1{text-align:center;margin:12px 0 0;letter-spacing:2px;color:#ff4d4d}
+p.sub{text-align:center;color:#bbb;margin-top:4px}
+.card{background:#151518;border:1px solid #3b1b1d;border-radius:18px;padding:18px;margin:16px 0}
+input,button{width:100%;padding:15px;margin:8px 0;border-radius:12px;border:1px solid #333;background:#0f0f12;color:#fff;font-size:16px}
+button{background:linear-gradient(90deg,#8f1014,#e53535);border:0;font-weight:bold}
+button:disabled{opacity:.5}
+label{display:block;font-size:13px;color:#bbb}
+label input{width:auto}
+#code{font:bold 34px monospace;text-align:center;letter-spacing:5px;margin:10px 0}
+#copy{display:none}
+.step{display:flex;gap:12px;align-items:center;margin:12px 0}
+.step b{flex:none;width:34px;height:34px;border-radius:50%;background:#c81e1e;display:grid;place-items:center}
+small{display:block;color:#888;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#e53535" d="M50 5C62 28 84 38 80 65C77 84 64 95 50 95S23 84 20 65C17 48 30 40 33 26C40 34 41 40 42 45C52 34 54 20 50 5Z"/><path fill="#ffb020" d="M51 50C62 63 66 70 62 80C57 90 43 90 38 80C34 70 45 62 51 50Z"/></svg>
+<h1>MADARUCHIWA</h1>
+<p class="sub">Ton bot WhatsApp gratuit</p>
+<div class="card">
+<div class="step"><b>1</b>Mets ton numéro (avec l'indicatif, ex : 242)</div>
+<div class="step"><b>2</b>Appuie sur « Pair code »</div>
+<div class="step"><b>3</b>Copie le code, puis WhatsApp &gt; Appareils connectés &gt; Connecter un appareil &gt; Connecter avec un numéro de téléphone</div>
+</div>
+<div class="card">
+<input id="num" type="tel" placeholder="242 0X XXX XX XX">
+<label><input id="ok" type="checkbox"> C'est MON numéro. Le bot aura accès à mon compte et WhatsApp peut bannir les bots non officiels.</label>
+<button id="go">Pair code</button>
+<div id="code"></div>
+<button id="copy">Copier le code</button>
+</div>
+<small>Après la connexion, envoie .menu. Ta session est stockée sur notre serveur ; déconnecte le bot quand tu veux dans Appareils connectés.</small>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+$('go').onclick = async () => {
+  if (!$('ok').checked) return alert('Coche la case')
+  $('go').disabled = true
+  $('copy').style.display = 'none'
+  $('code').textContent = '...'
+  try {
+    const r = await fetch('/pair', { method: 'POST', body: JSON.stringify({ number: $('num').value }) })
+    const d = await r.json()
+    if (!d.code) throw new Error(d.error)
+    $('code').textContent = d.code
+    $('copy').style.display = 'block'
+    $('copy').textContent = 'Copier le code'
+  } catch (e) {
+    $('code').textContent = ''
+    alert(e.message)
+  }
+  $('go').disabled = false
+}
+$('copy').onclick = async () => {
+  await navigator.clipboard.writeText($('code').textContent)
+  $('copy').textContent = 'Copié !'
+}
+</script>
+</body>
+</html>
